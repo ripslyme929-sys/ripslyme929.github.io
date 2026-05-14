@@ -1,0 +1,796 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MacBook Q&A 20</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --pink: #e8a0a0;
+      --pink-dark: #c97878;
+      --pink-light: #f5d5d5;
+      --blue-gray: #9ab0c0;
+      --bg: #f7f0ee;
+      --card-bg: #ffffff;
+      --text: #2a1a1a;
+      --text-muted: #7a5a5a;
+      --accent: #c97878;
+      --tag-basic: #e8c5c5;
+      --tag-basic-text: #7a3a3a;
+      --tag-usage: #c5d5e8;
+      --tag-usage-text: #1a3a5a;
+      --tag-secret: #d5e8c5;
+      --tag-secret-text: #2a5a1a;
+      --shadow: 0 4px 24px rgba(180,100,100,0.10);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Noto Sans TC', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HERO ── */
+    .hero {
+      background: linear-gradient(160deg, #b8cdd8 0%, #d8a8a8 60%, #e8c0b0 100%);
+      padding: 48px 24px 36px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .hero::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 70% 30%, rgba(255,255,255,0.18) 0%, transparent 60%);
+    }
+    .hero-badge {
+      display: inline-block;
+      background: rgba(255,255,255,0.55);
+      border: 2px solid rgba(255,255,255,0.7);
+      color: var(--pink-dark);
+      font-weight: 700;
+      font-size: 13px;
+      letter-spacing: 2px;
+      padding: 6px 18px;
+      border-radius: 99px;
+      margin-bottom: 14px;
+      backdrop-filter: blur(6px);
+    }
+    .hero h1 {
+      font-family: 'Syne', sans-serif;
+      font-size: clamp(48px, 10vw, 88px);
+      font-weight: 800;
+      line-height: 1;
+      color: #fff;
+      text-shadow: 0 4px 24px rgba(120,60,60,0.25);
+      letter-spacing: -2px;
+      position: relative;
+    }
+    .hero h1 span { color: var(--pink-dark); }
+    .hero-sub {
+      font-size: 15px;
+      color: rgba(255,255,255,0.85);
+      margin-top: 10px;
+      font-weight: 500;
+      position: relative;
+    }
+    .hero-emoji {
+      font-size: 48px;
+      margin-bottom: 8px;
+      display: block;
+      position: relative;
+    }
+
+    /* ── CONTROLS ── */
+    .controls {
+      background: #fff;
+      border-bottom: 1px solid #ead8d8;
+      padding: 16px 24px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 16px rgba(180,100,100,0.08);
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 200px;
+    }
+    .search-wrap svg {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--pink);
+      pointer-events: none;
+    }
+    #searchInput {
+      width: 100%;
+      padding: 11px 16px 11px 42px;
+      border: 2px solid var(--pink-light);
+      border-radius: 99px;
+      font-size: 14px;
+      font-family: 'Noto Sans TC', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    #searchInput:focus { border-color: var(--pink); background: #fff; }
+
+    .select-wrap {
+      position: relative;
+    }
+    .select-wrap svg {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      pointer-events: none;
+      color: var(--pink-dark);
+    }
+    #pageSelect {
+      appearance: none;
+      padding: 11px 38px 11px 16px;
+      border: 2px solid var(--pink-light);
+      border-radius: 99px;
+      font-size: 14px;
+      font-family: 'Noto Sans TC', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+      min-width: 200px;
+      transition: border-color 0.2s;
+    }
+    #pageSelect:focus { border-color: var(--pink); background: #fff; }
+
+    .filter-btns {
+      display: flex;
+      gap: 6px;
+    }
+    .filter-btn {
+      padding: 8px 16px;
+      border-radius: 99px;
+      border: 2px solid transparent;
+      font-size: 13px;
+      font-weight: 700;
+      font-family: 'Noto Sans TC', sans-serif;
+      cursor: pointer;
+      transition: all 0.18s;
+    }
+    .filter-btn[data-cat="all"] { background: var(--pink-dark); color: #fff; border-color: var(--pink-dark); }
+    .filter-btn[data-cat="基本問題"] { background: var(--tag-basic); color: var(--tag-basic-text); border-color: var(--tag-basic); }
+    .filter-btn[data-cat="使用問題"] { background: var(--tag-usage); color: var(--tag-usage-text); border-color: var(--tag-usage); }
+    .filter-btn[data-cat="小彩蛋"] { background: var(--tag-secret); color: var(--tag-secret-text); border-color: var(--tag-secret); }
+    .filter-btn:not(.active) { background: transparent !important; color: var(--text-muted); border-color: #ddd; }
+    .filter-btn.active { opacity: 1; }
+
+    /* ── RESULT COUNT ── */
+    .result-info {
+      padding: 12px 24px 0;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    /* ── GRID ── */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+      gap: 20px;
+      padding: 20px 24px 48px;
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+      border: 1.5px solid rgba(220,180,180,0.2);
+      animation: fadeUp 0.4s ease both;
+    }
+    .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 36px rgba(180,100,100,0.18);
+    }
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .card.hidden { display: none; }
+
+    .card-header {
+      padding: 18px 20px 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid #f0e0e0;
+    }
+    .page-num {
+      width: 32px;
+      height: 32px;
+      border-radius: 99px;
+      background: var(--pink-dark);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .cat-tag {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 99px;
+      letter-spacing: 0.5px;
+    }
+    .cat-tag.基本問題 { background: var(--tag-basic); color: var(--tag-basic-text); }
+    .cat-tag.使用問題 { background: var(--tag-usage); color: var(--tag-usage-text); }
+    .cat-tag.小彩蛋 { background: var(--tag-secret); color: var(--tag-secret-text); }
+    .cat-tag.封面 { background: #eee; color: #888; }
+
+    .card-body { padding: 16px 20px 20px; }
+
+    .card-question {
+      font-size: 15px;
+      font-weight: 700;
+      line-height: 1.6;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .card-question mark {
+      background: #ffd6a5;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+
+    .card-answer {
+      font-size: 13px;
+      line-height: 1.75;
+      color: var(--text-muted);
+      display: -webkit-box;
+      -webkit-line-clamp: 4;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-answer mark {
+      background: #ffd6a5;
+      border-radius: 3px;
+      padding: 0 2px;
+    }
+    .card-answer.expanded {
+      display: block;
+      -webkit-line-clamp: unset;
+    }
+
+    .read-more {
+      margin-top: 8px;
+      font-size: 12px;
+      color: var(--pink-dark);
+      font-weight: 700;
+      cursor: pointer;
+      border: none;
+      background: none;
+      padding: 0;
+      font-family: 'Noto Sans TC', sans-serif;
+    }
+
+    /* ── SECTION HEADERS ── */
+    .section-header {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 8px 0 4px;
+    }
+    .section-header h2 {
+      font-family: 'Syne', sans-serif;
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--text);
+    }
+    .section-line {
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, var(--pink-light), transparent);
+      border-radius: 1px;
+    }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(40,20,20,0.45);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: #fff;
+      border-radius: 28px;
+      max-width: 560px;
+      width: 100%;
+      padding: 32px;
+      position: relative;
+      max-height: 80vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 80px rgba(100,40,40,0.25);
+      animation: modalIn 0.25s ease;
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(0.94) translateY(16px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+    .modal-close {
+      position: absolute;
+      top: 18px; right: 18px;
+      width: 32px; height: 32px;
+      border-radius: 99px;
+      border: none;
+      background: var(--bg);
+      cursor: pointer;
+      font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--text-muted);
+      transition: background 0.15s;
+    }
+    .modal-close:hover { background: var(--pink-light); }
+    .modal-page { font-size: 12px; color: var(--text-muted); margin-bottom: 6px; }
+    .modal-cat { display: inline-block; margin-bottom: 14px; }
+    .modal-q { font-size: 18px; font-weight: 700; line-height: 1.6; margin-bottom: 16px; color: var(--text); }
+    .modal-divider { height: 2px; background: var(--pink-light); border-radius: 1px; margin-bottom: 16px; }
+    .modal-a { font-size: 14px; line-height: 1.85; color: var(--text-muted); white-space: pre-wrap; }
+
+    /* ── EMPTY STATE ── */
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 60px 24px;
+      color: var(--text-muted);
+    }
+    .empty span { font-size: 48px; display: block; margin-bottom: 12px; }
+
+    /* ── FOOTER ── */
+    footer {
+      text-align: center;
+      padding: 24px;
+      font-size: 12px;
+      color: var(--text-muted);
+      border-top: 1px solid var(--pink-light);
+    }
+
+    @media (max-width: 640px) {
+      .controls { flex-direction: column; align-items: stretch; }
+      .select-wrap, #pageSelect { width: 100%; }
+      .filter-btns { flex-wrap: wrap; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<header class="hero">
+  <span class="hero-emoji">💻</span>
+  <div class="hero-badge">MacBook</div>
+  <h1>Q&amp;<span>A</span><span style="color:#fff;opacity:0.55">20</span></h1>
+  <p class="hero-sub">20 個常見問題・完整解答・一頁搞定</p>
+</header>
+
+<!-- CONTROLS -->
+<div class="controls">
+  <div class="search-wrap">
+    <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+      <circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/>
+    </svg>
+    <input type="text" id="searchInput" placeholder="搜尋問題或關鍵字…" />
+  </div>
+
+  <div class="select-wrap">
+    <select id="pageSelect">
+      <option value="">── 跳至頁面 ──</option>
+    </select>
+    <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+      <path d="M6 9l6 6 6-6"/>
+    </svg>
+  </div>
+
+  <div class="filter-btns">
+    <button class="filter-btn active" data-cat="all">全部</button>
+    <button class="filter-btn" data-cat="基本問題">基本問題</button>
+    <button class="filter-btn" data-cat="使用問題">使用問題</button>
+    <button class="filter-btn" data-cat="小彩蛋">小彩蛋</button>
+  </div>
+</div>
+
+<div class="result-info" id="resultInfo"></div>
+
+<!-- GRID -->
+<main class="grid" id="grid"></main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay">
+  <div class="modal" id="modal">
+    <button class="modal-close" id="modalClose">✕</button>
+    <p class="modal-page" id="modalPage"></p>
+    <span class="modal-cat cat-tag" id="modalCat"></span>
+    <p class="modal-q" id="modalQ"></p>
+    <div class="modal-divider"></div>
+    <p class="modal-a" id="modalA"></p>
+  </div>
+</div>
+
+<footer>MacBook Q&amp;A 20 ・ 靜態網頁版本</footer>
+
+<script>
+// ── DATA ──────────────────────────────────────────────────────────────────────
+const pages = [
+  {
+    page: 1,
+    cat: "封面",
+    title: "MacBook Q&A 20 — 封面",
+    question: "MacBook Q&A 20",
+    answer: "這是一份涵蓋 20 個 MacBook 常見問題的完整解答手冊，分為「基本問題」、「使用問題」與「小彩蛋」三大類。"
+  },
+  {
+    page: 2,
+    cat: "基本問題",
+    title: "為什麼打開螢幕就會開機？",
+    question: "為什麼打開螢幕就會開機？不需要按開機嗎？那為什麼會有開機鍵？關機是直接電腦合起來就關機了嗎？",
+    answer: "易於使用的設計，不需要使用電腦時，只需要將螢幕闔上，電腦即可進入深層休眠模式。無需等待關機時間立刻可帶走，既省電，又能馬上在掀開後使用。\n\n開機鍵包含了指紋辨識（除了 Neo 256GB），手指輕輕一放，即可解鎖密碼、Apple Pay、網頁填寫，各項好用功能，它讓 Mac 更好用。\n\n配合上述休眠模式以及「隨開即用」，蘋果重新定義開機鍵，指紋為主、開機為輔，合而為一，節省設計空間。"
+  },
+  {
+    page: 3,
+    cat: "基本問題",
+    title: "怎麼保養電腦螢幕？",
+    question: "平常要怎麼保養電腦螢幕？可以用酒精擦拭？還是可以用濕紙巾擦拭？",
+    answer: "少量純水灑在柔軟、不起毛絮的布，輕輕擦拭螢幕即可，勿大力擦拭。另外也不建議使用鍵盤保護膜，更容易轉印痕跡到螢幕上面。\n\n官網解答版：可以使用 70% 異丙醇酒精擦拭布、75% 乙醇酒精擦拭布或 Clorox 消毒擦拭巾，輕輕擦拭 Apple 產品堅硬、無孔的表面，例如顯示器、鍵盤或其他外部表面。\n\n請勿使用含有漂白劑或過氧化氫的產品，且不要將 Apple 產品浸入任何清潔劑。請勿用於布料或皮革表面。請勿在 Apple Vision Pro 上使用這類清潔用品，以免損壞裝置。"
+  },
+  {
+    page: 4,
+    cat: "基本問題",
+    title: "蘋果電腦耐用度 & 盒內配件",
+    question: "蘋果電腦的耐用度高？一般民眾大概平均都用多少年？我們電腦買回去，裡面會附上什麼東西？",
+    answer: "產品其實很難定義可以用多久，不過如果以系統更新的年限，蘋果電腦都會延續 6~10 年的軟體更新，所以不算機器損壞的情況下，這就是正常可以使用的年限。\n\n硬體方面包含：MacBook 電腦、2 公尺 USB-C 充電線、USB-C 充電器、以及簡易說明書。"
+  },
+  {
+    page: 5,
+    cat: "基本問題",
+    title: "電池充電習慣 & 最佳化",
+    question: "電腦現在買回去第一次要充八個小時？那我可以一直插著充電嗎？平常要怎麼用使用可以讓電池耐用最長久？",
+    answer: "蘋果的產品設計包含「最佳化電池」的充電模式、溫度管理機制、以及防止過充的自動斷電保護，能顯著延長電池壽命並保護硬體安全。\n\n連接充電器時，會將電力來源自動轉換成電源充電器，不使用電池來源，電池使用時間就會下降，延長電池的使用壽命。\n\n好的使用習慣，盡量避免常常讓電力低於 20%，開啟「最佳化充電」，也會讓電池在 80% 之後，降低充電速度。不管電力剩幾%，可以充電時，就接著電用。"
+  },
+  {
+    page: 6,
+    cat: "基本問題",
+    title: "Type C 接頭 & USB Hub",
+    question: "為什麼現在電腦都是 Type C 的接頭，那我要怎麼接上家裡的隨身碟？",
+    answer: "USB-C 接頭比以往 USB-A 有著更快的傳輸、充電速度，更是直接整合了 ThunderBolt 晶片，突破了傳統 USB-A 規格限制。\n\n而且擴充性更勝一籌，使用一個 USB Hub 轉接器，就可以連接各種裝置，包含隨身碟、外接螢幕、印表機等等。\n\n也很推薦購買雙頭的 USB 隨身碟，電腦、iPhone 都能用。"
+  },
+  {
+    page: 7,
+    cat: "基本問題",
+    title: "充電器相容性 & 行動電源",
+    question: "盒子裡面的線跟充電頭，我可以拿來充手機？那我可以拿家裡充手機的線跟充電頭去充電腦？有電腦可用的行動電源嗎？",
+    answer: "Mac 隨附的充電器，當然可以充手機，蘋果產品都有充電保護機制，無需煩惱瓦數會不會過充。\n\n隨附的充電器跟線，當然也可以充 iPhone，但可能會因為瓦數不夠，例如早期販售的 20W 就無法有效為電池蓄電，可能在邊使用的情況下，電量還是會下降。\n\n當然另外能買到筆電可用的行動電源，基本規格會支援到 100W 快速充電。"
+  },
+  {
+    page: 8,
+    cat: "基本問題",
+    title: "蘋果電腦相容性 & 檔案互傳",
+    question: "蘋果電腦相容性如何？可以跟其他電腦的檔案互傳？",
+    answer: "生活當中的基本軟體都有 Mac 版本，像是 Office、Line，也可以讀自然人晶片卡、轉帳、報稅，或是 Adobe 系列設計軟體，連 iOS 好用的軟體，廠商也會出 Mac 版本，保持整合性。\n\n當然可以跟 Windows 互傳檔案，你可以用區網的方式連接 Windows 電腦的共享資料夾。\n\n亦可透過隨身碟、外接硬碟，去做傳輸，只要將格式轉化成 ExFAT，即可相容於 Mac、Windows、平板。"
+  },
+  {
+    page: 9,
+    cat: "基本問題",
+    title: "可以用其他品牌的滑鼠嗎？",
+    question: "蘋果電腦是否可以使用其他牌子的滑鼠？那我該如何連接使用？",
+    answer: "可以，透過 Bluetooth 配對的藍芽滑鼠、或是透過 USB 連接的有線/無線滑鼠。\n\n如果是有多功能輔助按鍵的滑鼠，請先查詢廠商是否有出 macOS 可以安裝的設定軟體，因為需要透過軟體才能更改自定義輔助按鍵。\n\n舉例：多功能輔助按鍵滑鼠像是 Logitech MX MASTER 3，就有特別出 Mac 版本。"
+  },
+  {
+    page: 10,
+    cat: "基本問題",
+    title: "Mac 可以灌 Windows 嗎？",
+    question: "聽說蘋果電腦可以有兩個系統，你可以幫我灌 Windows 嗎？我只習慣用 Windows 的作業系統。",
+    answer: "目前可以透過付費的 Parallels 以及 VMWare 兩種方式來安裝 Windows 系統，Windows 11 的正版軟體收費是 4890 元，所以額外安裝的費用加起來超過 8000 元，這 8000 元你可以拿來買 Office，或是來門市我可以教你怎麼用，省下這筆錢。\n\n買 Mac 只為了 Windows，會失去了省電、不會中毒的好處，所以如果沒有被 Windows 的特定軟體綁架，建議可以學習 macOS，而雙系統當成最後的辦法。"
+  },
+  {
+    page: 11,
+    cat: "使用問題",
+    title: "鍵盤按鍵 & 介面上手",
+    question: "為什麼鍵盤都跟以前的不一樣？那我是不是還要另外學新的按鍵方式？電腦介面也跟以前的不一樣，我要怎麼開始用這台電腦，電腦有說明書？",
+    answer: "鍵盤上面的 Command 就是 Windows 的 Control 鍵，Windows 的複製 Ctrl+C，Mac 就是 Command+C。\n\n如果你有用 iPhone、iPad，再來用 Mac 其實介面都一樣，完全無痛上手，甚至比 Windows 還更直覺。\n\n而蘋果內建了一個強大的教學軟體，「提示」，打開來後，非常詳細的圖文書寫介面該怎麼使用，讓你可以上手。"
+  },
+  {
+    page: 12,
+    cat: "使用問題",
+    title: "開機一定要設定密碼？",
+    question: "為什麼電腦剛開始開機設定的時候一定要設定密碼？開機不能用指紋解鎖？",
+    answer: "這是安全考量，密碼設定是保護你電腦的資料，避免遭竊取、盜用、或是未經許可的變動，很多人常常問可以取消密碼嗎，當然可以，但是完全沒必要，因為指紋辨識，只需要一個動作、一秒鐘的時間，即可以完成使用者解鎖、網頁填寫，比沒設定密碼還快多了。\n\n為何每次開機、都需要重新輸入一次密碼，則是因為「安全隔離區機制」，指紋資料儲存在一個加密的獨立區塊（安全隔區）。為了防止即使電腦被偷，指紋資料也不會被強制讀取，系統在開機時要求輸入密碼來啟動此保護。"
+  },
+  {
+    page: 13,
+    cat: "使用問題",
+    title: "文書軟體選擇：免費 vs 付費",
+    question: "如果我要用文書軟體，有什麼方式可以選擇？有花錢跟不花錢的方式？",
+    answer: "付費的有微軟 Office，這大家都用過，免費的則是有蘋果內建的（Pages 文件、Keynote 簡報、Numbers 試算表）、或是其他方法（Google 線上文件版本、LibreOffice）。\n\n如果你的需求是文件、簡報，那免費的 Pages、Keynotes 功能強大，完全不需要 Office 軟體。\n\n以下情況，建議使用微軟 Office：\n1. 重度使用 Excel 樞紐功能、公司文件包含很多巨集，這些功能完整相容需要。\n2. 公家單位，公文系統非常挑文件。\n3. 團體間共同編輯檔案，像是學生群組報告、公司內部多數人可取用之文件，多人經手使用的情況。"
+  },
+  {
+    page: 14,
+    cat: "使用問題",
+    title: "C 槽 / D 槽在哪裡？",
+    question: "介面好陌生，我的電腦在哪裡？C 槽在哪裡？D 槽？我的資料夾？控制台？垃圾桶？",
+    answer: "桌面上一目瞭然可以看到 Finder、設定、垃圾桶、App Store。\n\n首先，你先打開 Finder，這是 Mac 中最重要的位置，管理著所有使用者檔案、資料、軟體。\n\n蘋果沒有分系統槽跟資料槽，那我的資料要怎麼存？因為 SSD 固態硬碟的特性，當你分割 SSD 的磁區時，SSD 空間變小，可以運用的緩衝磁區就變少，因而讀寫速度就變慢，以前分割磁區是怕某一槽壞掉，而 SSD 一個顆粒壞掉就全壞了，所以不需要分割，時光機備份是最好的選擇。"
+  },
+  {
+    page: 15,
+    cat: "使用問題",
+    title: "連接 WiFi & 瀏覽器 & 輸入法",
+    question: "蘋果電腦要怎麼連上 WiFi？以前熟悉的 Google Chrome 瀏覽器在哪裡？蘋果電腦的輸入法要怎麼看？",
+    answer: "桌面右上角，有一個 WiFi 符號，或是從「系統設定」-「Wi-Fi」設定。\n\n可以透過網頁下載 Chrome，而內建的 Safari 其實更好用，開多網頁的情況下，Safari 速度遠比 Chrome 快很多，因為記憶體使用量很少，而且 Safari 還可以整合 iOS 裝備的書籤。\n\n打開「系統設定」-「鍵盤」-「文字輸入」，即可新增多國語言輸入法，包含手寫輸入。"
+  },
+  {
+    page: 16,
+    cat: "使用問題",
+    title: "找不到無蝦米輸入法？",
+    question: "為什麼找不到無蝦米輸入法？",
+    answer: "無蝦米輸入法有支援 Mac。行易網頁有試用版本，不管在哪個平台，無蝦米都是付費軟體，有需要都可以先去下載試用。"
+  },
+  {
+    page: 17,
+    cat: "使用問題",
+    title: "軟體安裝 & .EXE 無法執行",
+    question: "蘋果電腦的軟體是不是都只能從 App Store 去下載？如果找不到我要的軟體，那我不就不能用了？為什麼有些軟體我從網頁上下載都不能使用？",
+    answer: "兩種方式可以安裝軟體，透過 App Store 或是搜尋軟體網頁，下載安裝檔（.dmg 或 .pkg 兩種），搜尋「XXX for Mac」是最快找到蘋果軟體的方法，例如 Office for Mac。\n\n.EXE 是 Windows 執行檔，無法在 Mac 上執行，或是老舊的 ActiveX 元件網頁安裝檔，也無法在 Mac 執行。\n\n現在多數企業在開發網頁時，改用現行技術的 HTML5、JavaScript，轉換成各平台系統皆能使用的情況，微軟在 2025 年已停用 Office 內建的 ActiveX（因為會被植入惡意程式）。"
+  },
+  {
+    page: 18,
+    cat: "使用問題",
+    title: "Mac 怎麼截圖？",
+    question: "Windows 的螢幕快照我會用，可是 Mac 要怎麼截圖？要怎麼加上文字？",
+    answer: "全螢幕截圖用 Cmd + Shift + 3，自選範圍用 Cmd + Shift + 4，叫出「截圖」App 工具列用 Cmd + Shift + 5。\n\n右下角出現截圖的圖片時，直接點選一下圖片，可以透過預覽程式開啟，預覽程式也提供了加入文字、手繪、甚至簽名等多功能項目可供使用。\n\n「截圖」App 含有「選項」選單，提供以下選項：\n• 選擇擷取或錄製的目標。\n• 選擇截圖的儲存位置\n• 選擇是否在截圖中顯示滑鼠指標"
+  },
+  {
+    page: 19,
+    cat: "使用問題",
+    title: "系統更新 — 一定要更新嗎？",
+    question: "為什麼電腦有時候會跳出更新？一定要更新嗎？如果不更新會怎麼樣？",
+    answer: "蘋果的更新是尊重使用者的決定，蘋果不會像 Windows 強制更新。\n\n不過定期更新的好處非常多，享受系統最新的功能、整合 iOS、安全性更新，例如 Apple Intelligence，就需要升級到 macOS 26.1。\n\n不更新的壞處則是，第三方軟體更新後，可能會有要求系統版本的最低版本。通常這種都是為了安全性考量，所以一般來說，會建議版本落差不要太大。再來就是生態系，iPhone 升級到最新，macOS 還沒升級，就會導致功能落差，因而無法使用。"
+  },
+  {
+    page: 20,
+    cat: "使用問題",
+    title: "電腦容量不夠怎麼辦？",
+    question: "我的電腦容量不大，我應該要怎麼做才能讓電腦不會容量爆掉？",
+    answer: "可以透過外接硬碟備份一些不常用的檔案，定期清空下載項目、垃圾桶。或是用內建的時光機功能備份，然後刪除。\n\n最簡單好用的方法則是購買 iCloud 容量來節省，開啟桌面與文件檔案同步，所有已經在桌面上的資料就可以自動上傳至 iCloud 節省空間。\n\n透過「最佳化儲存空間」，系統會判斷某些舊檔案不常使用，只有存放在雲端空間。"
+  },
+  {
+    page: 21,
+    cat: "封面",
+    title: "小彩蛋 Q&A — 封面",
+    question: "MacBook 小彩蛋 Q&A",
+    answer: "以下是一些你可能不知道的 MacBook 實用小技巧！"
+  },
+  {
+    page: 22,
+    cat: "小彩蛋",
+    title: "打出  logo & 快速找到滑鼠",
+    question: "如何打出  logo？如何快速找到滑鼠？",
+    answer: "打出  logo：輸入法切換至英文，Option + Shift + K\n\n快速找到滑鼠：快速來回移動滑鼠，鼠標就會放大。"
+  },
+  {
+    page: 23,
+    cat: "小彩蛋",
+    title: "iPad 當第二螢幕 & 分割視窗",
+    question: "如何把平板當電腦的第二螢幕？如何開啟分割雙視窗？",
+    answer: "把平板當第二螢幕：登入同一組 Apple ID，開啟 WiFi、藍芽後，打開「系統設定」，選擇「顯示器」，「+」即可偵測到 iPad。\n\n開啟分割雙視窗：將游標停止在視窗左上角綠色按鈕「全螢幕鍵」，即可選擇視窗選項，開始多工。"
+  },
+  {
+    page: 24,
+    cat: "小彩蛋",
+    title: "電池健康度 & 快速關閉軟體",
+    question: "如何要怎麼看電池的健康度？什麼叫做電池循環次數？如何快速關閉開啟的軟體？",
+    answer: "電池健康度：累積充電 100% 為 1 次，Mac 循環充電次數大約為 1000 次，越接近臨界點電池衰退幅度越大，續航力就會減弱。\n查看位置：「系統設定」-「一般」-「關於」-「系統報告」-「電源」\n\n快速關閉軟體：按住 Command 不放 Tap 按一下，可快速切換軟體。Cmd ＋ Q 關閉所選軟體。\nCmd 持續按住＋一直按 Q，就會一直關閉軟體，直到全數關閉。"
+  },
+  {
+    page: 25,
+    cat: "小彩蛋",
+    title: "照片去背 & 掃描文件",
+    question: "如何將照片去背？如何掃描文件？",
+    answer: "照片去背：\n方法一，透過內建軟體「照片」，對著照片主體點選「右鍵」-「分享主體」-「加入照片」，即可獲得去背照片，此方式效果最好。\n方法二，也可以透過「預覽程式」操作，打開圖檔後，「工具」-「移除背景」，或是對著圖片檔案「右鍵」-「快速動作」-「移除背景」。\n\n掃描文件：在想存放的桌面、資料夾空白處，點選「右鍵」-「從 iPhone、iPad 輸入」-「掃描文件」。"
+  },
+  {
+    page: 26,
+    cat: "小彩蛋",
+    title: "手寫簽名 & 觸控板手寫",
+    question: "如何在文件上面加上手寫簽名？如何開啟觸控版手寫功能？",
+    answer: "手寫簽名：對著 PDF 文件點兩下，透過預覽程式，上方顯示標示工具列，點選工具列中的「簽名」\n1. 透過接力方式用 iPhone 簽名\n2. 觸控板上直接手寫\n3. 簽名寫在紙上，利用 Mac 前置鏡頭掃描。\n\n開啟觸控版手寫功能：打開「系統設定」-「鍵盤」-「文字輸入」，即可新增多國語言輸入法，包含觸控板手寫。"
+  }
+];
+
+// ── STATE ─────────────────────────────────────────────────────────────────────
+let currentFilter = 'all';
+let currentSearch = '';
+
+// ── POPULATE SELECT ───────────────────────────────────────────────────────────
+const select = document.getElementById('pageSelect');
+pages.forEach(p => {
+  const opt = document.createElement('option');
+  opt.value = p.page;
+  // Use page title as dropdown item
+  opt.textContent = `P${p.page}  ${p.title}`;
+  select.appendChild(opt);
+});
+
+select.addEventListener('change', () => {
+  const val = select.value;
+  if (!val) return;
+  const card = document.querySelector(`.card[data-page="${val}"]`);
+  if (card) {
+    card.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    card.style.outline = '3px solid var(--pink-dark)';
+    setTimeout(() => { card.style.outline = ''; }, 1500);
+  }
+  select.value = '';
+});
+
+// ── RENDER ────────────────────────────────────────────────────────────────────
+function highlight(text, query) {
+  if (!query) return text;
+  const escaped = query.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  return text.replace(new RegExp(escaped, 'gi'), m => `<mark>${m}</mark>`);
+}
+
+function renderGrid() {
+  const grid = document.getElementById('grid');
+  grid.innerHTML = '';
+
+  const query = currentSearch.toLowerCase().trim();
+  const filtered = pages.filter(p => {
+    if (p.cat === '封面') return false; // Hide cover pages from grid
+    const catMatch = currentFilter === 'all' || p.cat === currentFilter;
+    if (!catMatch) return false;
+    if (!query) return true;
+    return (
+      p.question.toLowerCase().includes(query) ||
+      p.answer.toLowerCase().includes(query) ||
+      p.title.toLowerCase().includes(query) ||
+      p.cat.toLowerCase().includes(query)
+    );
+  });
+
+  // Section headers
+  const cats = ['基本問題', '使用問題', '小彩蛋'];
+  const catLabels = { '基本問題': '📋 基本問題', '使用問題': '⚙️ 使用問題', '小彩蛋': '✨ 小彩蛋' };
+  let lastCat = null;
+
+  if (currentFilter !== 'all') {
+    // Single section
+    filtered.forEach((p, i) => {
+      const card = createCard(p, query, i);
+      grid.appendChild(card);
+    });
+  } else {
+    cats.forEach(cat => {
+      const catItems = filtered.filter(p => p.cat === cat);
+      if (catItems.length === 0) return;
+      const hdr = document.createElement('div');
+      hdr.className = 'section-header';
+      hdr.innerHTML = `<h2>${catLabels[cat]}</h2><div class="section-line"></div>`;
+      grid.appendChild(hdr);
+      catItems.forEach((p, i) => {
+        const card = createCard(p, query, i);
+        grid.appendChild(card);
+      });
+    });
+  }
+
+  if (filtered.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'empty';
+    empty.innerHTML = `<span>🔍</span>找不到「${currentSearch}」的相關問題`;
+    grid.appendChild(empty);
+  }
+
+  // Result info
+  const total = pages.filter(p => p.cat !== '封面').length;
+  document.getElementById('resultInfo').textContent =
+    filtered.length === total ? '' : `找到 ${filtered.length} 個結果`;
+}
+
+function createCard(p, query, idx) {
+  const card = document.createElement('div');
+  card.className = 'card';
+  card.dataset.page = p.page;
+  card.style.animationDelay = `${idx * 0.04}s`;
+
+  const qHtml = highlight(p.question, query);
+  const aHtml = highlight(p.answer, query);
+
+  card.innerHTML = `
+    <div class="card-header">
+      <div class="page-num">P${p.page}</div>
+      <span class="cat-tag ${p.cat}">${p.cat}</span>
+    </div>
+    <div class="card-body">
+      <p class="card-question">${qHtml}</p>
+      <p class="card-answer" id="ans-${p.page}">${aHtml.replace(/\n/g,'<br>')}</p>
+      <button class="read-more" onclick="openModal(${p.page})">展開全文 →</button>
+    </div>
+  `;
+
+  card.addEventListener('click', (e) => {
+    if (e.target.classList.contains('read-more')) return;
+    openModal(p.page);
+  });
+  return card;
+}
+
+// ── MODAL ─────────────────────────────────────────────────────────────────────
+function openModal(pageNum) {
+  const p = pages.find(x => x.page === pageNum);
+  if (!p) return;
+  document.getElementById('modalPage').textContent = `第 ${p.page} 頁`;
+  const catEl = document.getElementById('modalCat');
+  catEl.textContent = p.cat;
+  catEl.className = `modal-cat cat-tag ${p.cat}`;
+  document.getElementById('modalQ').textContent = p.question;
+  document.getElementById('modalA').textContent = p.answer;
+  document.getElementById('modalOverlay').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+
+document.getElementById('modalClose').addEventListener('click', closeModal);
+document.getElementById('modalOverlay').addEventListener('click', (e) => {
+  if (e.target === document.getElementById('modalOverlay')) closeModal();
+});
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+
+function closeModal() {
+  document.getElementById('modalOverlay').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+// ── FILTERS ───────────────────────────────────────────────────────────────────
+document.querySelectorAll('.filter-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentFilter = btn.dataset.cat;
+    renderGrid();
+  });
+});
+
+document.getElementById('searchInput').addEventListener('input', (e) => {
+  currentSearch = e.target.value;
+  renderGrid();
+});
+
+// ── INIT ──────────────────────────────────────────────────────────────────────
+renderGrid();
+</script>
+</body>
+</html>
